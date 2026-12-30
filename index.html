@@ -59,6 +59,8 @@ const MISSIONS = [
  "내년의 우리에게 한마디씩 해 보세요."
 ];
 const GAME_URL = "https://zioninpeace-lab.github.io/season-memory-game/";
+/* 아이들 글을 받는 구글 시트 주소. 비워 두면("") 채팅방으로 보내는 방식만 씁니다. */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzHPTJp1ascA4154cxGCu8CtK94EESs5NZR-YcBIi_oIQkM25QJTWEHT4nyJcRf7MwT/exec";
 /* ===== 여기까지 ===== */
 </script>
 <style>
@@ -369,7 +371,7 @@ function quiz(p){mode("ask");$(".pic").insertAdjacentHTML("beforeend",`<div clas
    $(".panel").insertAdjacentHTML("beforeend",`<p style="margin-top:16px"><button class="btn" id="n">추억 이야기하기</button></p>`);$("#n").focus({preventScroll:true});$("#n").onclick=()=>{next();talk(p)}}
   else{first=false;b.disabled=true;b.classList.add("wrong");ding(300);$("#msg").textContent="조금 달라요. 다시 떠올려 볼까요?"}})}
 function talk(p){mode("ask");const last=S.i===LIST.length-1;
- $(".panel").innerHTML=`${turnHTML()}<h2>${esc(p.talk)}</h2><p>${who().name}의 이야기를 친구들에게 들려주세요.</p><form><label for="note">앨범에 남길 한마디 (안 써도 괜찮아요)</label><small>게임이 끝나면 담임 선생님께 보낼 수 있어요.</small><input type="text" id="note" maxlength="60" autocomplete="off"><button class="btn">${last?"마지막 장면으로":"다음으로"}</button></form>`;
+ $(".panel").innerHTML=`${turnHTML()}<h2>${esc(p.talk)}</h2><p>${who().name}의 이야기를 친구들에게 들려주세요.</p><form><label for="note">앨범에 남길 한마디 (안 써도 괜찮아요)</label><small>게임이 끝나고 보내기를 누르면 담임 선생님이 읽어요. 이름이나 전화번호는 쓰지 마세요.</small><input type="text" id="note" maxlength="60" autocomplete="off"><button class="btn">${last?"마지막 장면으로":"다음으로"}</button></form>`;
  $("form").onsubmit=e=>{e.preventDefault();const t=$("#note").value.trim();if(t)S.notes[p.id]={by:who().name,t};heart(1);S.turn++;S.i++;ding(523,784);step()}}
 /* 마지막: 네 친구가 함께 모이는 장면 */
 function gather(){document.body.dataset.s="겨울";fall("");let n=0;
@@ -395,9 +397,13 @@ function unpack(code){try{const b=atob(code.replace(/-/g,"+").replace(/_/g,"/"))
  const notes=L.map(x=>({p:"p"+x[0],by:CHARS[x[1]]?.name,t:x.slice(2,62)})).filter(n=>n.by&&n.t&&PHOTOS.some(p=>p.id===n.p));return notes.length?{sid,notes}:null}catch(e){return null}}
 const message=()=>"[사계절 추억 여행] "+[...new Set(noteList().map(n=>n.by))].join(", ")+"의 추억 글\n"+noteList().map(n=>"- "+PHOTOS.find(p=>p.id===n.p).title+": "+n.t+" ("+n.by+")").join("\n")+"\n\n담임 선생님은 아래 링크를 눌러 주세요.\n"+GAME_URL+"#t."+pack();
 async function copy(text,box){try{await navigator.clipboard.writeText(text);return true}catch(e){const a=document.createElement("textarea");a.value=text;a.readOnly=true;a.rows=6;a.setAttribute("aria-label","복사할 글");$("textarea",box)?.remove();box.append(a);a.focus();a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}if(ok)a.remove();return ok}}
-function sendBox(){const n=noteList().length,share=!!navigator.share;
+async function toSheet(){pack();const c=new AbortController(),k=setTimeout(()=>c.abort(),25000);
+ try{const a=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({sid:S.sid,notes:noteList()}),signal:c.signal});return (await a.json()).ok===true}catch(e){return false}finally{clearTimeout(k)}}
+function sendBox(){const n=noteList().length;if(n&&SHEET_URL)return `<section class="send"><h2>담임 선생님께 추억 글 보내기</h2><p>내가 남긴 글 ${n}개와 캐릭터 이름을 담임 선생님의 구글 시트로 보내요. 선생님이 읽어 볼 거예요.</p><div class="row"><button class="btn" id="gs">담임 선생님께 보내기</button></div><p id="sm" aria-live="polite"></p><div id="alt" hidden><button class="btn sub" id="cp">글 복사하기</button></div></section>`;const share=!!navigator.share;
  return n?`<section class="send"><h2>담임 선생님께 추억 글 보내기</h2><p>내가 남긴 글 ${n}개를 보내요. 버튼을 누르고 담임 선생님과의 채팅방을 골라 주세요.</p><div class="row">${share?'<button class="btn" id="sh">담임 선생님께 보내기</button>':""}<button class="btn ${share?"sub":""}" id="cp">글 복사하기</button></div><p id="sm" aria-live="polite"></p></section>`:'<section class="send"><h2>담임 선생님께 추억 글 보내기</h2><p>남긴 한마디가 없어서 보낼 글이 없어요.</p></section>'}
 function bindSend(){const m=x=>$("#sm").textContent=x;
+ if($("#gs"))$("#gs").onclick=async e=>{const b=e.target;b.disabled=true;b.textContent="보내는 중이에요";m("");const ok=await toSheet();if(!b.isConnected)return;
+  if(ok){ding(659,784,1047);b.textContent="보냈어요";m("선생님께 잘 도착했어요!")}else{b.disabled=false;b.textContent="다시 보내기";$("#alt").hidden=false;m("전송하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요. 계속 안 되면 글을 복사해 채팅방으로 보내 주세요.")}};
  if($("#sh"))$("#sh").onclick=async()=>{try{await navigator.share({text:message()});m("채팅방에 글이 올라갔는지 확인해 주세요.")}catch(e){if(e.name!=="AbortError")m("보내기 창이 열리지 않아요. '글 복사하기'를 눌러 주세요.")}};
  if($("#cp"))$("#cp").onclick=async()=>m(await copy(message(),$(".send"))?"복사했어요! 담임 선생님과의 채팅방에 붙여 넣어 주세요.":"아래 글을 길게 눌러 모두 복사해 주세요.")}
 let BOX=null;
