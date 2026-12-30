@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내촌중 사계절 추억 여행</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="봄, 여름, 가을, 겨울 사진을 열어 보는 종업식 추억 게임. 네 캐릭터 중 하나를 골라 가려진 사진을 열고, 조각을 맞추고, 기억력 문제를 풀며 별을 모은다. 마지막에 시와 추억 앨범이 나온다. 휴대폰용 사진 퍼즐, 졸업 앨범 게임.">
+<meta name="claude:search" content="봄, 여름, 가을, 겨울 사진을 열어 보는 종업식 추억 게임. 네 캐릭터 중 하나를 골라 가려진 사진을 열고, 조각을 맞추고, 기억력 문제를 풀며 별을 모은다. 마지막에 시와 추억 앨범이 나온다. 휴대폰용 사진 퍼즐, 졸업 앨범 게임. 남긴 글을 담임 선생님께 보내고, 선생님은 담임 화면에서 모아 본다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Jua&display=swap">
 <script>
 /* ===== 선생님이 고칠 수 있는 곳 =====
@@ -58,6 +58,7 @@ const MISSIONS = [
  "가장 크게 웃는 얼굴을 다 함께 지어 보세요.",
  "내년의 우리에게 한마디씩 해 보세요."
 ];
+const GAME_URL = "https://zioninpeace-lab.github.io/season-memory-game/";
 /* ===== 여기까지 ===== */
 </script>
 <style>
@@ -175,6 +176,16 @@ input[type=text]{width:100%;border:2px solid var(--deep);background:#fff;border-
 dialog{border:0;padding:10px;margin:auto;background:#fff;max-width:96vw;max-height:96vh}
 dialog img{display:block;max-width:calc(96vw - 20px);max-height:calc(96vh - 84px);margin-bottom:10px}
 dialog::backdrop{background:rgba(20,14,30,.8)}
+.send{background:#fff;border-radius:18px;padding:20px 22px;margin-top:22px}
+.send h2{font-size:1.5rem;color:var(--deep);margin-bottom:6px}.send p{margin-bottom:12px;font-size:1.05rem}
+.send p:last-child{margin:12px 0 0;font-weight:700}
+textarea{width:100%;font:inherit;font-size:1rem;border:2px solid var(--deep);border-radius:12px;padding:12px;margin:4px 0 12px;background:#fff;color:inherit}
+small{display:block;font-size:.92rem;margin-bottom:8px}
+.tlink{display:block;margin:12px auto 0;min-height:44px;padding:0 12px;text-decoration:underline;color:var(--deep);font-size:.95rem}
+#tm{font-weight:700;color:var(--deep)}#tm:empty{display:none}
+.got{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;background:#fff;padding:10px;margin-top:12px}
+.got img{width:120px;height:120px;object-fit:cover}.got p{margin-top:6px;overflow-wrap:anywhere}.got b{color:var(--deep);margin-right:4px}
+.teach .note{margin-top:18px;font-size:1rem}
 /* 네 친구가 모이는 밤 */
 .night{flex:1;background:linear-gradient(#141B4D,#3A3F8F 62%,#8C6BB0);color:#fff;text-align:center;padding:30px 18px 44px;position:relative;overflow:hidden}
 .sky{position:absolute;inset:0;pointer-events:none;transition:opacity 1.5s}
@@ -299,7 +310,7 @@ function start(){
  document.body.dataset.s="겨울";fall("");const old=load();let pick=[];
  const bg={"봄":"#FBD9E1","여름":"#A9E3E6","가을":"#F8D196","겨울":"#C9D8EE"};
  app.innerHTML=`<div class="start"><div class="bands">${SEASONS.map(s=>`<div class="band" style="background:${bg[s]}">${tree(s)}</div>`).join("")}<div class="titlebox"><h1>내촌중 사계절 추억 여행</h1><p>봄, 여름, 가을, 겨울. 우리가 함께한 사진을 다시 열어 봐요.</p></div></div>
- <section class="pick"><div class="pickhead"><h2 id="ask" aria-live="polite"></h2>${""}</div><div class="chars">${CHARS.map(c=>`<button class="cc" style="--c:${c.color}" data-id="${c.id}" aria-pressed="false">${char(c.id)}<div><b>${c.name}</b><span>${c.line}</span></div></button>`).join("")}</div><div class="row go" style="margin-top:16px;justify-content:center">${old?`<button class="btn sub" id="cont">지난번에 이어 하기</button>`:""}<button class="btn" id="go" disabled>여행 출발</button></div></section></div>`;
+ <section class="pick"><div class="pickhead"><h2 id="ask" aria-live="polite"></h2>${""}</div><div class="chars">${CHARS.map(c=>`<button class="cc" style="--c:${c.color}" data-id="${c.id}" aria-pressed="false">${char(c.id)}<div><b>${c.name}</b><span>${c.line}</span></div></button>`).join("")}</div><div class="row go" style="margin-top:16px;justify-content:center">${old?`<button class="btn sub" id="cont">지난번에 이어 하기</button>`:""}<button class="btn" id="go" disabled>여행 출발</button></div><button class="tlink" id="tl">담임 선생님 화면</button></section></div>`;$("#tl").onclick=()=>{history.replaceState(null,"","#teacher");teacher()};
  const draw=()=>{app.querySelectorAll(".cc").forEach(b=>{const k=pick.indexOf(b.dataset.id);b.setAttribute("aria-pressed",k>=0);$("em",b)?.remove();if(k>=0)b.insertAdjacentHTML("beforeend",`<em>${k+1}번째</em>`)});
   $("#ask").textContent=!pick.length?"내 이름에 맞는 캐릭터를 골라 주세요":pick.length===4?"모두 모였어요. 출발해 볼까요?":"좋아요! 한 휴대폰으로 같이 한다면 친구도 골라 주세요";$("#go").disabled=!pick.length};
  app.querySelectorAll(".cc").forEach(b=>b.onclick=()=>{const id=b.dataset.id;pick=pick.includes(id)?pick.filter(x=>x!==id):[...pick,id];ding(pick.includes(id)?660:330);draw()});
@@ -358,7 +369,7 @@ function quiz(p){mode("ask");$(".pic").insertAdjacentHTML("beforeend",`<div clas
    $(".panel").insertAdjacentHTML("beforeend",`<p style="margin-top:16px"><button class="btn" id="n">추억 이야기하기</button></p>`);$("#n").focus({preventScroll:true});$("#n").onclick=()=>{next();talk(p)}}
   else{first=false;b.disabled=true;b.classList.add("wrong");ding(300);$("#msg").textContent="조금 달라요. 다시 떠올려 볼까요?"}})}
 function talk(p){mode("ask");const last=S.i===LIST.length-1;
- $(".panel").innerHTML=`${turnHTML()}<h2>${esc(p.talk)}</h2><p>${who().name}의 이야기를 친구들에게 들려주세요.</p><form><label for="note">앨범에 남길 한마디 (안 써도 괜찮아요)</label><input type="text" id="note" maxlength="60" autocomplete="off"><button class="btn">${last?"마지막 장면으로":"다음으로"}</button></form>`;
+ $(".panel").innerHTML=`${turnHTML()}<h2>${esc(p.talk)}</h2><p>${who().name}의 이야기를 친구들에게 들려주세요.</p><form><label for="note">앨범에 남길 한마디 (안 써도 괜찮아요)</label><small>게임이 끝나면 담임 선생님께 보낼 수 있어요.</small><input type="text" id="note" maxlength="60" autocomplete="off"><button class="btn">${last?"마지막 장면으로":"다음으로"}</button></form>`;
  $("form").onsubmit=e=>{e.preventDefault();const t=$("#note").value.trim();if(t)S.notes[p.id]={by:who().name,t};heart(1);S.turn++;S.i++;ding(523,784);step()}}
 /* 마지막: 네 친구가 함께 모이는 장면 */
 function gather(){document.body.dataset.s="겨울";fall("");let n=0;
@@ -370,13 +381,55 @@ function finale(){if(!$(".four"))return;ding(523,659,784,1047,1319);$("#gh").tex
  $(".sky").style.opacity=.28;$(".four").remove();const L=POEM.length;
  $("#end").innerHTML=`<img class="together" src="${URLS.p5}" alt="네 친구가 나란히 앉아 웃는 모습"><div class="poem"><h3>${esc(POEM_TITLE)}</h3>${POEM.map(([k,x],j)=>`<p style="--n:${k};--d:${1+j*1.1}s">${esc(x)}</p>`).join("")}<p class="poet" style="--n:0;--d:${1+L*1.1}s">${esc(POET)}</p></div><div class="thanks" style="--d:${2.4+L*1.1}s">${esc(TEACHER)}</div><button class="btn" id="al">추억 앨범 열기</button>`;
  $("#al").onclick=()=>{scrollTo(0,0);album()}}
+/* 글 보내기와 담임 선생님 화면
+   글은 서버에 저장하지 않는다. 링크의 # 뒤에 담아 보내고, 받은 휴대폰(브라우저)에만 모은다. */
+const SEP="\u0001",TKEY="naechon-season-teacher";
+const sum=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%46655;return h.toString(36).padStart(3,"0")};
+const noteList=()=>LIST.filter(p=>S.notes[p.id]).map(p=>({p:p.id,by:S.notes[p.id].by,t:S.notes[p.id].t}));
+function pack(){if(!S.sid){S.sid=Math.random().toString(36).slice(2,8).padEnd(6,"0");save()}
+ const body=S.sid+SEP+noteList().map(n=>n.p.slice(1)+CHARS.findIndex(c=>c.name===n.by)+n.t.replaceAll(SEP,"")).join(SEP),s=sum(body)+body;let b="";
+ for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);b+=String.fromCharCode(c>>8,c&255)}
+ return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function unpack(code){try{const b=atob(code.replace(/-/g,"+").replace(/_/g,"/"));let s="";for(let i=0;i+1<b.length;i+=2)s+=String.fromCharCode(b.charCodeAt(i)<<8|b.charCodeAt(i+1));
+ const body=s.slice(3);if(sum(body)!==s.slice(0,3))return null;const [sid,...L]=body.split(SEP);
+ const notes=L.map(x=>({p:"p"+x[0],by:CHARS[x[1]]?.name,t:x.slice(2,62)})).filter(n=>n.by&&n.t&&PHOTOS.some(p=>p.id===n.p));return notes.length?{sid,notes}:null}catch(e){return null}}
+const message=()=>"[사계절 추억 여행] "+[...new Set(noteList().map(n=>n.by))].join(", ")+"의 추억 글\n"+noteList().map(n=>"- "+PHOTOS.find(p=>p.id===n.p).title+": "+n.t+" ("+n.by+")").join("\n")+"\n\n담임 선생님은 아래 링크를 눌러 주세요.\n"+GAME_URL+"#t."+pack();
+async function copy(text,box){try{await navigator.clipboard.writeText(text);return true}catch(e){const a=document.createElement("textarea");a.value=text;a.readOnly=true;a.rows=6;a.setAttribute("aria-label","복사할 글");$("textarea",box)?.remove();box.append(a);a.focus();a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}if(ok)a.remove();return ok}}
+function sendBox(){const n=noteList().length,share=!!navigator.share;
+ return n?`<section class="send"><h2>담임 선생님께 추억 글 보내기</h2><p>내가 남긴 글 ${n}개를 보내요. 버튼을 누르고 담임 선생님과의 채팅방을 골라 주세요.</p><div class="row">${share?'<button class="btn" id="sh">담임 선생님께 보내기</button>':""}<button class="btn ${share?"sub":""}" id="cp">글 복사하기</button></div><p id="sm" aria-live="polite"></p></section>`:'<section class="send"><h2>담임 선생님께 추억 글 보내기</h2><p>남긴 한마디가 없어서 보낼 글이 없어요.</p></section>'}
+function bindSend(){const m=x=>$("#sm").textContent=x;
+ if($("#sh"))$("#sh").onclick=async()=>{try{await navigator.share({text:message()});m("채팅방에 글이 올라갔는지 확인해 주세요.")}catch(e){if(e.name!=="AbortError")m("보내기 창이 열리지 않아요. '글 복사하기'를 눌러 주세요.")}};
+ if($("#cp"))$("#cp").onclick=async()=>m(await copy(message(),$(".send"))?"복사했어요! 담임 선생님과의 채팅방에 붙여 넣어 주세요.":"아래 글을 길게 눌러 모두 복사해 주세요.")}
+let BOX=null;
+const box=()=>{if(BOX)return BOX;try{const v=JSON.parse(localStorage.getItem(TKEY));BOX=Array.isArray(v)?v:[]}catch(e){BOX=[]}return BOX};
+const keep=()=>{try{localStorage.setItem(TKEY,JSON.stringify(BOX));return true}catch(e){return false}};
+function receive(text){const L=[...text.matchAll(/#?t\.([A-Za-z0-9_-]{12,})/g)].map(m=>unpack(m[1]));const good=L.filter(Boolean);
+ if(!good.length)return "글을 읽지 못했어요. 링크가 잘렸을 수 있으니, 받은 메시지 전체를 복사해 아래에 붙여 넣어 주세요.";
+ try{BOX=null;box()}catch(e){}
+ for(const g of good){const k=BOX.findIndex(x=>x.sid===g.sid);k<0?BOX.push(g):BOX[k]=g}
+ const names=[...new Set(good.flatMap(g=>g.notes.map(n=>n.by)))].join(", ");
+ return names+"의 글을 받았어요."+(keep()?"":" 이 브라우저에는 저장되지 않으니 '모두 복사하기'로 옮겨 두세요.")}
+function teacher(msg=""){document.body.dataset.s="겨울";fall("");scrollTo(0,0);const B=box(),all=B.flatMap(x=>x.notes),who=[...new Set(all.map(n=>n.by))];
+ app.innerHTML=`<div class="album teach"><h1>담임 선생님 화면</h1><p>${all.length?`${esc(who.join(", "))}의 글 ${all.length}개가 모였어요.`:"아직 받은 글이 없어요. 아이들이 보낸 링크를 누르면 여기에 글이 모여요."}</p><p id="tm" aria-live="polite">${esc(msg)}</p>
+ <div class="row">${all.length?'<button class="btn" id="tc">모두 복사하기</button><button class="btn sub" id="td">모두 지우기</button>':""}<button class="btn sub" id="tg">게임 화면으로</button></div>
+ ${SEASONS.map(s=>{const l=LIST.filter(p=>p.season===s&&all.some(n=>n.p===p.id));return l.length?`<section class="sec" data-s="${s}"><h2>${s}</h2>${l.map(p=>`<article class="got"><img src="${URLS[p.id]}" alt=""><div><h3>${esc(p.title)}</h3>${all.filter(n=>n.p===p.id).map(n=>`<p><b>${esc(n.by)}</b> ${esc(n.t)}</p>`).join("")}</div></article>`).join("")}</section>`:""}).join("")}
+ <section class="send"><h2>받은 메시지 붙여 넣기</h2><p>링크가 눌리지 않을 때만 쓰세요. 여러 명의 메시지를 한꺼번에 넣어도 돼요.</p><label for="tp">받은 메시지</label><textarea id="tp" rows="4"></textarea><button class="btn" id="ta">글 모으기</button></section>
+ <p class="note">글은 지금 보고 있는 이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않아요.</p></div>`;
+ const m=x=>$("#tm").textContent=x;
+ $("#ta").onclick=()=>{const v=$("#tp").value,k=receive(v);if(k.startsWith("글을 읽지"))m(k),scrollTo(0,0);else teacher(k)};
+ $("#tg").onclick=()=>{history.replaceState(null,"",location.pathname);start();scrollTo(0,0)};
+ if(!all.length)return;
+ $("#tc").onclick=async()=>m(await copy(LIST.flatMap(p=>all.filter(n=>n.p===p.id).map(n=>p.season+" / "+p.title+" / "+n.by+": "+n.t)).join("\n"),$(".teach"))?"모두 복사했어요. 한글이나 메모장에 붙여 넣으세요.":"맨 아래 글을 길게 눌러 복사해 주세요.");
+ let sure=false;$("#td").onclick=e=>{if(!sure){sure=true;e.target.textContent="한 번 더 누르면 지워져요";return}BOX=[];keep();teacher("모은 글을 모두 지웠어요.")}}
+function route(){const h=location.hash;if(h.startsWith("#t.")){const m=receive(h);try{history.replaceState(null,"",location.pathname+"#teacher")}catch(e){}teacher(m)}else if(h==="#teacher")teacher();else return false;return true}
+addEventListener("hashchange",()=>ready.then(route));
 /* 앨범 */
 function album(){document.body.dataset.s="겨울";fall("겨울");ding(523,659,784,1047,1319);
- app.innerHTML=`<div class="album"><h1>우리들의 사계절 추억 앨범</h1><p>함께 모은 추억 별은 모두 <b>${S.hearts}개</b>예요. 함께해 줘서 고마워요.</p>${crewHTML(false)}<div class="row"><button class="btn" id="pr">시 다시 보기</button><button class="btn sub" id="re">처음부터 다시 하기</button></div>
+ app.innerHTML=`<div class="album"><h1>우리들의 사계절 추억 앨범</h1><p>함께 모은 추억 별은 모두 <b>${S.hearts}개</b>예요. 함께해 줘서 고마워요.</p>${crewHTML(false)}<div class="row"><button class="btn" id="pr">시 다시 보기</button><button class="btn sub" id="re">처음부터 다시 하기</button></div>${sendBox()}
  ${SEASONS.map(s=>{const l=LIST.filter(p=>p.season===s);return l.length?`<section class="sec" data-s="${s}"><h2>${s}</h2><div class="shots">${l.map(p=>{const n=S.notes[p.id];return `<article class="shot"><button data-p="${p.id}" aria-label="${esc(p.title)} 크게 보기"><img src="${URLS[p.id]}" alt="${esc(p.title)}"></button><h3>${esc(p.title)}</h3>${n?`<p>${esc(n.t)} (${esc(n.by)})</p>`:""}</article>`}).join("")}</div></section>`:""}).join("")}</div>`;
- $("#pr").onclick=()=>{scrollTo(0,0);gather()};$("#re").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}scrollTo(0,0);start()};
+ bindSend();$("#pr").onclick=()=>{scrollTo(0,0);gather()};$("#re").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}scrollTo(0,0);start()};
  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const d=$("#big");$("img",d).src=URLS[b.dataset.p];$("img",d).alt=$("img",b).alt;d.showModal()})}
-ready.then(start);
+ready.then(()=>route()||start());
 </script>
 </body>
 </html>
